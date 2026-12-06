@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配信パネル | ドローン週報 12月6日号</title>
+<style>
+:root {
+  --primary: #0284c7; --primary-dark: #0369a1;
+  --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --ink-2: #475569; --line: #e2e8f0;
+  --law: #b91c1c;   --law-bg: #fef2f2;
+  --gunma: #15803d; --gunma-bg: #f0fdf4;
+  --dji: #0369a1;   --dji-bg: #e0f2fe;
+  --biz: #6d28d9;   --biz-bg: #f5f3ff;
+  --note-bg: #fffbeb; --note-line: #fde68a;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 14px 40px; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 15.5px; line-height: 1.7;
+}
+a { color: var(--primary); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.container { max-width: 900px; margin: 0 auto; }
+
+header.top {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff;
+  padding: 28px 24px; border-radius: 16px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.header-tag {
+  display: inline-block; background: rgba(56,189,248,0.2); color: #38bdf8;
+  padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+header.top h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+header.top p { margin: 0; font-size: 13.5px; color: #94a3b8; }
+
+.summary-banner {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.summary-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.summary-banner h2 { margin: 0; font-size: 16px; color: var(--primary-dark); }
+.summary-hint { font-size: 12px; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.summary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.summary-list a {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+  padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.summary-list a:hover { background: #f0f9ff; color: var(--primary-dark); }
+.num {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 13px; font-weight: 800;
+}
+.summary-list b { font-weight: 700; }
+.summary-list .pill { margin-right: 6px; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.pill.law   { color: var(--law);   background: var(--law-bg); }
+.pill.gunma { color: var(--gunma); background: var(--gunma-bg); }
+.pill.dji   { color: var(--dji);   background: var(--dji-bg); }
+.pill.biz   { color: var(--biz);   background: var(--biz-bg); }
+.pill.flag  { color: var(--ink-2); background: #f1f5f9; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.filters button {
+  font: inherit; font-size: 14px; font-weight: 700; padding: 6px 16px; min-height: 40px;
+  border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.filters button[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.list { display: grid; gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); scroll-margin-top: 16px;
+}
+.card[data-main="law"]   { border-left-color: var(--law); }
+.card[data-main="gunma"] { border-left-color: var(--gunma); }
+.card[data-main="dji"]   { border-left-color: var(--dji); }
+.card[data-main="biz"]   { border-left-color: var(--biz); }
+.card[hidden] { display: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--ink-2); }
+.no {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 6px;
+  border-radius: 6px; background: #0f172a; color: #fff; font-size: 12px; font-weight: 800;
+}
+.card h3 { margin: 10px 0 10px; font-size: 18px; font-weight: 800; line-height: 1.45; }
+.card ul.pts { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 6px; }
+.point {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; font-size: 14.5px;
+  background: var(--gunma-bg); border: 1px solid #bbf7d0; color: #14532d;
+}
+.point b { display: block; color: #166534; font-size: 13px; margin-bottom: 2px; }
+.src { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.src span { font-weight: 700; }
+
+.recap { margin: 8px 0 10px; display: grid; gap: 8px; }
+.recap div { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; font-size: 14.5px; }
+.recap .d { font-weight: 700; color: var(--ink-2); }
+.bf { margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bf div { display: grid; grid-template-columns: 7.2em 1fr; gap: 10px; padding: 8px 12px; font-size: 14.5px; border-top: 1px solid var(--line); }
+.bf div:first-child { border-top: 0; }
+.bf .k { font-weight: 700; }
+
+section.block { margin-top: 32px; }
+section.block > h2 {
+  margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--primary);
+  font-size: 18px; font-weight: 800; color: var(--primary-dark);
+}
+.lead { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
+.sched { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sched div { display: grid; grid-template-columns: 6.4em 1fr; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.sched div:first-child { border-top: 0; }
+.sched .d { font-weight: 800; color: var(--primary-dark); }
+
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 12px; padding: 16px 18px; }
+.note ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14.5px; }
+
+.control-panel {
+  background: #ffffff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px;
+  margin-bottom: 24px; box-shadow: 0 4px 14px rgba(2,132,199,0.1);
+}
+.control-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+.control-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+textarea {
+  width: 100%; min-height: 190px; font: inherit; font-size: 14px; line-height: 1.6; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; color: #334155; resize: vertical;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.line-share, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 20px;
+  border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.line-share { background: #06c755; color: #ffffff !important; box-shadow: 0 2px 6px rgba(6,199,85,0.3); }
+.line-share:hover { background: #05b04c; }
+.btn { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.2); }
+.btn:hover { background: var(--primary-dark); }
+.card .line-share { margin-top: 14px; min-height: 38px; padding: 8px 14px; font-size: 13px; }
+.status { font-size: 13px; color: var(--ink-2); }
+footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); text-align: center; }
+footer a { font-weight: 700; }
+@media (max-width: 640px) {
+  .actions a, .actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="top">
+    <span class="header-tag">運営用 ｜ 会員には共有しないページ</span>
+    <h1>ドローン週報 配信パネル | 12月6日号</h1>
+    <p>会員向けページ：<a href="20261206.html" style="color:#38bdf8">20261206.html</a></p>
+  </header>
+
+  <section class="control-panel" aria-labelledby="line-h">
+    <h2 class="control-title" id="line-h">LINE投稿用メッセージ</h2>
+    <p class="control-desc">見出し3本とリンクだけの短い形です。必要なら書き換えてから「LINEで送る」を押すと、送り先のトークを選べます（スマホのLINEアプリ）。</p>
+    <textarea id="line-text" aria-label="LINE投稿用メッセージ">【ドローン週報 12/6号】
+・DIPS全面再開、12/7午後は停止
+・レベル3.5審査、みどり市が事例に
+・DJIセール12/7まで、楽天も
+全20件はこちら
+https://hideming.github.io/drone-news/weekly/20261206.html</textarea>
+    <div class="actions">
+      <a class="line-share" id="line-all" href="https://line.me/R/share" target="_blank" rel="noopener">LINEで送る</a>
+      <button type="button" class="btn" id="copy-btn">テキストをコピー</button>
+      <span class="status" id="copy-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="chk-h">
+    <h2 id="chk-h">配信前に確認したい点</h2>
+    <div class="note"><ul>
+      <li><b>前橋のクマ（G1）</b>：12/6朝に2人がけがをした件は、号の日付当日の速報（FM GUNMA 12/6 7:47）です。対象期間外ですが、会員の安全に関わるため「速報・対象期間外」と明記して載せました。配信までに捕獲などの続報が出ている可能性があります。前橋市のページ（4548.html）は今回自動で開けず、経緯は報道で補っています。</li>
+      <li><b>DIPS（01）</b>：全面再開（11/30 21:30）は国交省ページ、12/7の計画停止はDIPSのお知らせ一覧の見出し（12/3掲載）で確認しました。お知らせの本文と「特例的な取扱い」の中身は開けず、未確認です。「計画停止中は飛行計画の通報もできない見込み」は、対象が「全般」となっていることからの判断です。</li>
+      <li><b>02（レベル3.5）</b>：改正そのものは9/29で対象期間外です。12/1の解説記事で、みどり市の事例が紹介されたことを今週のニュースとして扱っています。事例の事業者名は不明です。</li>
+      <li><b>DJIの価格（07）</b>：Amazonの価格は個人ブログ（12/2昼時点）の数字で、12/5朝には一部が値上がり・在庫切れとのことです。楽天スーパーSALEでのDJIの価格、Mini 5 Proのセール価格は確認できていません。DJI JAPANのPR TIMES一覧も最新を取得できず、期間内の日本向け新製品・価格改定の有無は確定できていません（検索では見つかりませんでした）。</li>
+      <li><b>ファームウェア（06）、米国の裁判（08）</b>は米国の報道（DroneDJ、DroneXL）です。DJI公式のリリースノートと日本での配信は未確認です。DJI Pilot 2のプラグイン（05）も日本での提供時期は不明です。</li>
+      <li><b>KDDI（09・10）</b>：ポート数「37か所」「1,000か所」は報道の数字です。衛星直接通信の提供開始は、媒体で「2027年2月」と「2027年春」に分かれています（会員向けは「春」と記載）。</li>
+      <li><b>G2（アグリマシンフェア）</b>は出展企業（石川エナジーリサーチ）のサイトの告知だけで確認しました。JA全農ぐんまの公式告知は見つかっていません。号の配信時点で会期が終わっている可能性があります。</li>
+      <li><b>群馬の情報源</b>：上毛新聞（ドローン欄を含む）、Yahoo!ニュース転載の群馬テレビ記事は自動取得できず、今週の県内記事の有無を確認できていません。群馬テレビ「ドローンを活用したクマ対策 群馬・高崎市」という記事の存在が検索で出ましたが、日付・内容とも確認できず載せていません。高崎前橋経済新聞、桐生タイムス、県警、PR TIMESの県内企業では、期間内のドローン記事は見つかりませんでした。県議会の答弁内容は未確認です。</li>
+      <li><b>協会の動き</b>：gdkyoukai.comで取得できた投稿一覧に新しい更新はありません。X（@gunmadrone）は確認できていません。</li>
+      <li>前号で扱った「超農祭」「ドローンオペレーションデザインサミット」「EC101 connect展示会」は、開催後の報告が見つからず載せていません。大分の空飛ぶクルマのデモ（12/6）は件数の都合で外しました。</li>
+    </ul></div>
+  </section>
+
+</main>
+<script>
+(function () {
+  var LINE = 'https://line.me/R/share?text=';
+  var all = document.getElementById('line-all');
+  var ta = document.getElementById('line-text');
+  var st = document.getElementById('copy-status');
+  function setAll() { all.href = LINE + encodeURIComponent(ta.value); }
+  setAll();
+  ta.addEventListener('input', setAll);
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    ta.focus(); ta.select();
+    var done = function () { st.textContent = 'コピーしました'; };
+    var fail = function () { st.textContent = 'コピーできませんでした。テキストを長押しして選び、コピーしてください'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(done, fail); }
+      else { fail(); }
+    } catch (e) { fail(); }
+  });
+})();
+</script>
+</body>
+</html>
