@@ -1,5 +1,6 @@
 /* ドローン週報の号一覧。新しい号を先頭に1行追加する。 */
 window.WEEKLY_ISSUES = [
+  { file: "20261220.html", label: "12/20号" },
   { file: "20261213.html", label: "12/13号" },
   { file: "20261206.html", label: "12/6号" },
   { file: "20261129.html", label: "11/29号" },

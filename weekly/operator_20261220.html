@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配信パネル | ドローン週報 12月20日号</title>
+<style>
+:root {
+  --primary: #0284c7; --primary-dark: #0369a1;
+  --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --ink-2: #475569; --line: #e2e8f0;
+  --law: #b91c1c;   --law-bg: #fef2f2;
+  --gunma: #15803d; --gunma-bg: #f0fdf4;
+  --dji: #0369a1;   --dji-bg: #e0f2fe;
+  --biz: #6d28d9;   --biz-bg: #f5f3ff;
+  --note-bg: #fffbeb; --note-line: #fde68a;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 14px 40px; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 15.5px; line-height: 1.7;
+}
+a { color: var(--primary); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.container { max-width: 900px; margin: 0 auto; }
+
+header.top {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff;
+  padding: 28px 24px; border-radius: 16px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.header-tag {
+  display: inline-block; background: rgba(56,189,248,0.2); color: #38bdf8;
+  padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+header.top h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+header.top p { margin: 0; font-size: 13.5px; color: #94a3b8; }
+
+.summary-banner {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.summary-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.summary-banner h2 { margin: 0; font-size: 16px; color: var(--primary-dark); }
+.summary-hint { font-size: 12px; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.summary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.summary-list a {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+  padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.summary-list a:hover { background: #f0f9ff; color: var(--primary-dark); }
+.num {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 13px; font-weight: 800;
+}
+.summary-list b { font-weight: 700; }
+.summary-list .pill { margin-right: 6px; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.pill.law   { color: var(--law);   background: var(--law-bg); }
+.pill.gunma { color: var(--gunma); background: var(--gunma-bg); }
+.pill.dji   { color: var(--dji);   background: var(--dji-bg); }
+.pill.biz   { color: var(--biz);   background: var(--biz-bg); }
+.pill.flag  { color: var(--ink-2); background: #f1f5f9; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.filters button {
+  font: inherit; font-size: 14px; font-weight: 700; padding: 6px 16px; min-height: 40px;
+  border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.filters button[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.list { display: grid; gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); scroll-margin-top: 16px;
+}
+.card[data-main="law"]   { border-left-color: var(--law); }
+.card[data-main="gunma"] { border-left-color: var(--gunma); }
+.card[data-main="dji"]   { border-left-color: var(--dji); }
+.card[data-main="biz"]   { border-left-color: var(--biz); }
+.card[hidden] { display: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--ink-2); }
+.no {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 6px;
+  border-radius: 6px; background: #0f172a; color: #fff; font-size: 12px; font-weight: 800;
+}
+.card h3 { margin: 10px 0 10px; font-size: 18px; font-weight: 800; line-height: 1.45; }
+.card ul.pts { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 6px; }
+.point {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; font-size: 14.5px;
+  background: var(--gunma-bg); border: 1px solid #bbf7d0; color: #14532d;
+}
+.point b { display: block; color: #166534; font-size: 13px; margin-bottom: 2px; }
+.src { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.src span { font-weight: 700; }
+
+.recap { margin: 8px 0 10px; display: grid; gap: 8px; }
+.recap div { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; font-size: 14.5px; }
+.recap .d { font-weight: 700; color: var(--ink-2); }
+.bf { margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bf div { display: grid; grid-template-columns: 7.2em 1fr; gap: 10px; padding: 8px 12px; font-size: 14.5px; border-top: 1px solid var(--line); }
+.bf div:first-child { border-top: 0; }
+.bf .k { font-weight: 700; }
+
+section.block { margin-top: 32px; }
+section.block > h2 {
+  margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--primary);
+  font-size: 18px; font-weight: 800; color: var(--primary-dark);
+}
+.lead { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
+.sched { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sched div { display: grid; grid-template-columns: 6.4em 1fr; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.sched div:first-child { border-top: 0; }
+.sched .d { font-weight: 800; color: var(--primary-dark); }
+
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 12px; padding: 16px 18px; }
+.note ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14.5px; }
+
+.control-panel {
+  background: #ffffff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px;
+  margin-bottom: 24px; box-shadow: 0 4px 14px rgba(2,132,199,0.1);
+}
+.control-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+.control-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+textarea {
+  width: 100%; min-height: 190px; font: inherit; font-size: 14px; line-height: 1.6; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; color: #334155; resize: vertical;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.line-share, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 20px;
+  border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.line-share { background: #06c755; color: #ffffff !important; box-shadow: 0 2px 6px rgba(6,199,85,0.3); }
+.line-share:hover { background: #05b04c; }
+.btn { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.2); }
+.btn:hover { background: var(--primary-dark); }
+.card .line-share { margin-top: 14px; min-height: 38px; padding: 8px 14px; font-size: 13px; }
+.status { font-size: 13px; color: var(--ink-2); }
+footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); text-align: center; }
+footer a { font-weight: 700; }
+@media (max-width: 640px) {
+  .actions a, .actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="top">
+    <span class="header-tag">運営用 ｜ 会員には共有しないページ</span>
+    <h1>ドローン週報 配信パネル | 12月20日号</h1>
+    <p>会員向けページ：<a href="20261220.html" style="color:#38bdf8">20261220.html</a></p>
+  </header>
+
+  <section class="control-panel" aria-labelledby="line-h">
+    <h2 class="control-title" id="line-h">LINE投稿用メッセージ</h2>
+    <p class="control-desc">見出し3本とリンクだけの短い形です。必要なら書き換えてから「LINEで送る」を押すと、送り先のトークを選べます（スマホのLINEアプリ）。</p>
+    <textarea id="line-text" aria-label="LINE投稿用メッセージ">【ドローン週報 12/20号】
+・DIPS、12/20は19:50ごろまで停止
+・群馬県が空モビリティ協議会を来年度設置へ
+・DJI公式クリスマスセール12/25から
+全18件はこちら
+https://hideming.github.io/drone-news/weekly/20261220.html</textarea>
+    <div class="actions">
+      <a class="line-share" id="line-all" href="https://line.me/R/share" target="_blank" rel="noopener">LINEで送る</a>
+      <button type="button" class="btn" id="copy-btn">テキストをコピー</button>
+      <span class="status" id="copy-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="chk-h">
+    <h2 id="chk-h">配信前に確認したい点</h2>
+    <div class="note"><ul>
+      <li><b>DIPSの停止（01）</b>：12/20 9:00〜19:50の計画停止は、12/20朝にDIPSのトップページで「メンテナンス予定期間: 2026/12/20 9:00 - 2026/12/20 19:50」の表示を確認しました。12/18の臨時停止の予告と中止、機体登録の延長（12/24・12/25）はテクノエッジ（12/18、更新あり）によります。DIPSのお知らせ欄の原文は、メンテナンス中のため開けていません。<b>手数料案内メールの遅れ（〜12/21 11:10ごろ）は日刊版の記載だけ</b>が根拠で、会員向けにも「要確認」と書いています。前号で伝えた12/14の計画停止が実施されたかも未確認です。DroneTribuneは見出しのみ確認（本文はCloudflareで開けず）。</li>
+      <li><b>LINEで送るタイミング</b>：DIPSの停止は12/20の19:50ごろに終わる予定です。夜に配信する場合は、見出し1本目を「機体登録の延長は12/24・25まで」などに差し替えると、古い情報に見えません。</li>
+      <li><b>国交省・警察庁（03）</b>：「無人航空機の飛行ルール」（最新10/21付）、飛行許可・承認手続（最新9/29付）、警察庁の要人施設（指定なし）は12/20に直接確認しました。/koku/drone/ の最新掲載は2026.08.01で変化なし。e-Govは一覧を直接見られず、Web検索の範囲で新しい意見募集は見つかっていません。</li>
+      <li><b>神奈川の園芸博の条例（03）</b>：定例会は12/18閉会。県議会の審議結果ページは12/10更新で、知事提出議案の可決は確認できていません。可決していれば来号で扱います。</li>
+      <li><b>DJIのセール（05）</b>：DJI日本サイトのバナー文言「12月25日（金）～12月31日（木）｜DJI クリスマスセール」のみ確認。セール会場は本誌の環境では米国ストアに転送され、対象製品・割引率は未確認です。日本での値上げの有無も、公式発表は見つかっていません（台湾・中国のみ報道）。Amazon・楽天の年末セールも未確認。</li>
+      <li><b>Osmo Mobile 9（06）・FCC（08）</b>：OM9はDroneXLとDoNewsの報道（DJIの中国・香港の製品ページに基づく）。日本発売は未発表。FCCの件はDroneXLが「The New Camera」の報道を引用したもので、FCCの書面そのものは誰も直接読めていません。</li>
+      <li><b>群馬の情報源</b>：上毛新聞のドローン・クマのカテゴリは見出しを確認（本文は有料で冒頭のみ）。県の報道提供資料（12/12〜19の約30件）にドローン関連はありませんでした。群馬テレビ、FM GUNMA、高崎前橋経済新聞、桐生タイムス、県警では期間内のドローン記事を見つけられませんでした。<b>協会のサイト（gdkyoukai.com）は最終更新2026.10.10のまま</b>、X（@gunmadrone）は自動取得できず確認していません。</li>
+      <li><b>G2（県の空モビリティ）</b>：県のページ（12/17更新）を直接確認。日刊版にあった「前橋市・NTT e-Drone等による忌避ドローンの県補助実証」は、根拠の記事が11/28の解説で、県の補助金の採択一覧（前号G5）とも合わないため載せていません。</li>
+      <li><b>G3（あしかが）</b>：運営が前橋市のトラストクリエイティブコーポレーションである点は、レッドクリフのPR（11/20）で確認。開幕当日の実施状況は確認していません。</li>
+      <li><b>G4（クマ）</b>：みなかみ町のけがと知事会見は上毛新聞の見出しのみ確認です。</li>
+      <li><b>AGTS農業展</b>：出展社（東京ドローンプラス）の報告で実演されたのは地上型のラジコン散布機で、ドローンの実演の報道は今週も見つからず、載せていません。</li>
+      <li>件数の都合で外したもの：ROBOZの300機ショー50万円〜（発表12/11で期間外）、三菱重工の200kg級ドローン・エアロセンスの法面吹付ドローン（11月の展示会の報告）、テラドローンの国産送信機、ブルーイノベーションの陸自実証、センシンロボティクスへの出資、Wingと英Tescoの配送、ソフトバンクのHAPS、DJI Pocket 4Pのテレコン（中国、発売12/9）。</li>
+    </ul></div>
+  </section>
+
+</main>
+<script>
+(function () {
+  var LINE = 'https://line.me/R/share?text=';
+  var all = document.getElementById('line-all');
+  var ta = document.getElementById('line-text');
+  var st = document.getElementById('copy-status');
+  function setAll() { all.href = LINE + encodeURIComponent(ta.value); }
+  setAll();
+  ta.addEventListener('input', setAll);
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    ta.focus(); ta.select();
+    var done = function () { st.textContent = 'コピーしました'; };
+    var fail = function () { st.textContent = 'コピーできませんでした。テキストを長押しして選び、コピーしてください'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(done, fail); }
+      else { fail(); }
+    } catch (e) { fail(); }
+  });
+})();
+</script>
+</body>
+</html>
