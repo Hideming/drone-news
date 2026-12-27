@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドローン週報 | 2026年12月27日号</title>
+<style>
+:root {
+  --primary: #0284c7; --primary-dark: #0369a1;
+  --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --ink-2: #475569; --line: #e2e8f0;
+  --law: #b91c1c;   --law-bg: #fef2f2;
+  --gunma: #15803d; --gunma-bg: #f0fdf4;
+  --dji: #0369a1;   --dji-bg: #e0f2fe;
+  --biz: #6d28d9;   --biz-bg: #f5f3ff;
+  --note-bg: #fffbeb; --note-line: #fde68a;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 14px 40px; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 15.5px; line-height: 1.7;
+}
+a { color: var(--primary); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.container { max-width: 900px; margin: 0 auto; }
+
+header.top {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff;
+  padding: 28px 24px; border-radius: 16px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.header-tag {
+  display: inline-block; background: rgba(56,189,248,0.2); color: #38bdf8;
+  padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+header.top h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+header.top p { margin: 0; font-size: 13.5px; color: #94a3b8; }
+
+.summary-banner {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.summary-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.summary-banner h2 { margin: 0; font-size: 16px; color: var(--primary-dark); }
+.summary-hint { font-size: 12px; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.summary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.summary-list a {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+  padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.summary-list a:hover { background: #f0f9ff; color: var(--primary-dark); }
+.num {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 13px; font-weight: 800;
+}
+.summary-list b { font-weight: 700; }
+.summary-list .pill { margin-right: 6px; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.pill.law   { color: var(--law);   background: var(--law-bg); }
+.pill.gunma { color: var(--gunma); background: var(--gunma-bg); }
+.pill.dji   { color: var(--dji);   background: var(--dji-bg); }
+.pill.biz   { color: var(--biz);   background: var(--biz-bg); }
+.pill.flag  { color: var(--ink-2); background: #f1f5f9; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.filters button {
+  font: inherit; font-size: 14px; font-weight: 700; padding: 6px 16px; min-height: 40px;
+  border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.filters button[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.list { display: grid; gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary);
+  border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); scroll-margin-top: 16px;
+}
+.card[data-main="law"]   { border-left-color: var(--law); }
+.card[data-main="gunma"] { border-left-color: var(--gunma); }
+.card[data-main="dji"]   { border-left-color: var(--dji); }
+.card[data-main="biz"]   { border-left-color: var(--biz); }
+.card[hidden] { display: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--ink-2); }
+.no {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 6px;
+  border-radius: 6px; background: #0f172a; color: #fff; font-size: 12px; font-weight: 800;
+}
+.card h3 { margin: 10px 0 10px; font-size: 18px; font-weight: 800; line-height: 1.45; }
+.card ul.pts { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 6px; }
+.point {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; font-size: 14.5px;
+  background: var(--gunma-bg); border: 1px solid #bbf7d0; color: #14532d;
+}
+.point b { display: block; color: #166534; font-size: 13px; margin-bottom: 2px; }
+.src { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.src span { font-weight: 700; }
+
+.recap { margin: 8px 0 10px; display: grid; gap: 8px; }
+.recap div { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; font-size: 14.5px; }
+.recap .d { font-weight: 700; color: var(--ink-2); }
+.bf { margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bf div { display: grid; grid-template-columns: 7.2em 1fr; gap: 10px; padding: 8px 12px; font-size: 14.5px; border-top: 1px solid var(--line); }
+.bf div:first-child { border-top: 0; }
+.bf .k { font-weight: 700; }
+
+section.block { margin-top: 32px; }
+section.block > h2 {
+  margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--primary);
+  font-size: 18px; font-weight: 800; color: var(--primary-dark);
+}
+.lead { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
+.sched { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sched div { display: grid; grid-template-columns: 6.4em 1fr; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.sched div:first-child { border-top: 0; }
+.sched .d { font-weight: 800; color: var(--primary-dark); }
+
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 12px; padding: 16px 18px; }
+.note ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14.5px; }
+
+.control-panel {
+  background: #ffffff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px;
+  margin-bottom: 24px; box-shadow: 0 4px 14px rgba(2,132,199,0.1);
+}
+.control-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+.control-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+textarea {
+  width: 100%; min-height: 190px; font: inherit; font-size: 14px; line-height: 1.6; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; color: #334155; resize: vertical;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.line-share, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 20px;
+  border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.line-share { background: #06c755; color: #ffffff !important; box-shadow: 0 2px 6px rgba(6,199,85,0.3); }
+.line-share:hover { background: #05b04c; }
+.btn { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.2); }
+.btn:hover { background: var(--primary-dark); }
+.card .line-share { margin-top: 14px; min-height: 38px; padding: 8px 14px; font-size: 13px; }
+.status { font-size: 13px; color: var(--ink-2); }
+footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); text-align: center; }
+footer a { font-weight: 700; }
+.issue-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.issue-nav .label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-right: 2px; }
+.issue-btn {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 9999px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--primary-dark); font-size: 13.5px; font-weight: 700; text-decoration: none;
+}
+.issue-btn:hover { background: #f0f9ff; }
+.issue-btn[aria-current="page"] { background: #0f172a; border-color: #0f172a; color: #fff; }
+.issue-btn.more { color: var(--ink-2); }
+@media (max-width: 640px) {
+  .actions a, .actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header class="top">
+    <span class="header-tag">群馬県ドローン普及協会 ｜ 会員向け週報</span>
+    <h1>ドローン週報 | 2026年12月27日号</h1>
+    <p>対象期間 12/20（日）〜12/26（土） ／ 法令・群馬・DJI・業界の18件</p>
+  </header>
+
+  <nav class="issue-nav" id="issue-nav" aria-label="号の切り替え"><span class="label">号を切り替え</span></nav>
+
+  <section class="summary-banner" aria-labelledby="sum-h">
+    <div class="summary-head"><h2 id="sum-h">今週の注目</h2><span class="summary-hint">タップで各ニュースへ</span></div>
+    <ol class="summary-list">
+      <li><a href="#n01"><span class="num">1</span><span><span class="pill law">法令</span><b>DIPS 2.0、12/28（月）18時ごろ〜1/4（月）10時ごろは年末年始メンテナンス。登録や技能証明の手続きは止まります</b></span></a></li>
+      <li><a href="#nG1"><span class="num">2</span><span><span class="pill gunma">群馬</span><b>群馬県、1/25（月）に「第1回 空モビリティセミナー」を県庁で開催。参加無料、オンライン配信あり</b></span></a></li>
+      <li><a href="#n03"><span class="num">3</span><span><span class="pill law">法令</span><b>神奈川県で、2027年の横浜の国際園芸博覧会の周りでドローンなどの飛行を禁止する条例が成立</b></span></a></li>
+      <li><a href="#n05"><span class="num">4</span><span><span class="pill dji">DJI</span><b>米国FCC、DJI製品を別ブランドで売る9社とXAGの製品の輸入・販売を禁止へ。日本への影響はありません</b></span></a></li>
+      <li><a href="#n09"><span class="num">5</span><span><span class="pill biz">業界</span><b>防衛省の2027年度予算案、「無人アセット防衛能力」に約3,736億円</b></span></a></li>
+      <li><a href="#n13"><span class="num">6</span><span><span class="pill biz">業界</span><b>TOPPAN、ドローンとAIカメラでクマを遠隔監視。住民への通知まで30分以内を確認</b></span></a></li>
+    </ol>
+  </section>
+
+  <p class="lead">今年最後の号です。一番の話題は、DIPS 2.0の年末年始の停止です。12/28（月）の夕方から1/4（月）の朝まで、機体登録や技能証明の手続きができなくなります。飛行許可の申請と飛行計画の通報は使えます。群馬では、県が1/25に初めての空モビリティセミナーを開きます。前号と同じ話題は、新しい動きがあったものだけを載せています。</p>
+
+  <div class="filters" role="group" aria-label="カテゴリで絞り込み">
+    <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+    <button type="button" data-filter="law" aria-pressed="false">法令</button>
+    <button type="button" data-filter="gunma" aria-pressed="false">群馬</button>
+    <button type="button" data-filter="dji" aria-pressed="false">DJI</button>
+    <button type="button" data-filter="biz" aria-pressed="false">業界</button>
+  </div>
+
+  <div class="list" id="list">
+
+    <article class="card" id="n01" data-main="law" data-cats="law">
+      <div class="meta"><span class="no">01</span><span class="pill law">法令</span><span class="pill flag">重要・年末年始</span><span>12/22 発表</span></div>
+      <h3>DIPS 2.0、12/28（月）18時ごろ〜1/4（月）10時ごろは年末年始メンテナンス。飛行許可の申請と飛行計画の通報は使えます</h3>
+      <ul class="pts">
+        <li>DIPS 2.0（ドローン情報基盤システム）は、機体登録、技能証明、飛行許可・承認の申請、飛行計画の通報を行う国のシステムです。</li>
+        <li>止まるのは、<b>飛行計画の通報、飛行許可・承認の申請、事故等の報告を除く機能</b>です。機体登録（新規・更新）、技能証明、機体認証の手続きは、この期間はできません。</li>
+        <li>手数料の納付の案内メールは、<b>12/28（月）15時ごろ〜1/4（月）11時10分ごろ</b>まで遅れて届きます。</li>
+        <li>メンテナンスの直前に申請すると、システムエラーで受け付けられないことがあると国交省は注意しています。</li>
+        <li>無人航空機ヘルプデスク（03-5539-0225）の受付は平日9時〜17時で、<b>12/29〜1/3はお休み</b>です。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 機体登録の有効期限が年末年始に切れる人は、12/28（月）の15時前を目安に、更新と手数料の納付を済ませてください。初日の出の撮影など、年末年始に特定飛行（人口集中地区、夜間、目視外など）をする人も、飛行計画の通報はできますが、早めに済ませると安心です。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://www.ossportal.dips.mlit.go.jp/portal/noticeList/" target="_blank" rel="noopener">DIPS 2.0 お知らせ（12/22）</a>
+        <a href="https://www.mlit.go.jp/koku/koku_tk10_000003.html" target="_blank" rel="noopener">国交省 無人航空機の飛行ルール</a>
+      </p>
+    </article>
+
+    <article class="card" id="n02" data-main="law" data-cats="law">
+      <div class="meta"><span class="no">02</span><span class="pill law">法令</span><span class="pill flag">手続き</span><span>12/22 発表</span></div>
+      <h3>DIPS 2.0、マイナポータルを使った本人確認が一時停止中。12/26（土）は日中に全機能の計画停止がありました</h3>
+      <ul class="pts">
+        <li>マイナポータルのサイトが一時停止しているため、DIPSでマイナンバーカードを使った本人確認ができなくなっています。国交省は、<b>マイナンバーカード以外の本人確認の方法</b>を選ぶよう案内しています。12/27の朝の時点で、再開のお知らせは出ていません。</li>
+        <li>12/26（土）は、8時30分ごろ〜20時30分ごろの予定で、全機能が止まる計画メンテナンスがありました（お知らせの見出しは「8時40分頃から」、本文は「8時30分頃から」）。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 機体登録や技能証明で本人確認が必要な人は、年末年始の停止（01）の前に、ほかの方法で手続きを進めてください。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://www.ossportal.dips.mlit.go.jp/portal/noticeList/" target="_blank" rel="noopener">DIPS 2.0 お知らせ（12/22）</a>
+      </p>
+    </article>
+
+    <article class="card" id="n03" data-main="law" data-cats="law">
+      <div class="meta"><span class="no">03</span><span class="pill law">法令</span><span class="pill flag">条例</span><span>12/22 県警ページ更新</span></div>
+      <h3>神奈川県、2027年の国際園芸博覧会（横浜）の会場などの上空で、ドローンなどの飛行を禁止する条例が成立</h3>
+      <ul class="pts">
+        <li>前号で「可決をまだ確認できていない」と伝えた条例です。神奈川県警は12/22、条例が<b>制定された</b>とページで知らせました。</li>
+        <li>博覧会は2027年3/19〜9/26、横浜市の旧上瀬谷通信施設で開かれます。博覧会の区域はレッドゾーン（飛行禁止）で、イエローゾーン（周辺地域）は設けません。対象の区域と期間は、知事が告示で決めます。</li>
+        <li>航空法と違い、<b>100g未満の機体も対象</b>です。博覧会協会などの同意を得て飛ばす場合も、48時間前までに警察署を通じて公安委員会に通報が必要です。</li>
+        <li>違反すると、1年以下の拘禁刑または50万円以下の罰金です。会場へのドローンの持ち込みも、原則として禁止されています。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 来年、撮影などの仕事で横浜方面に行く会員は気をつけてください。大きなイベントでは、国の法律とは別に、自治体の条例で飛行が禁止されることがあります。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://www.police.pref.kanagawa.jp/kurashi/anzen_machi/mese3012.html" target="_blank" rel="noopener">神奈川県警（12/22更新）</a>
+      </p>
+    </article>
+
+    <article class="card" id="n04" data-main="law" data-cats="law">
+      <div class="meta"><span class="no">04</span><span class="pill law">法令</span><span class="pill flag">12/27時点の確認結果</span></div>
+      <h3>意見募集：講習機関の省令の改正案は12/28（月）が締切。新しく、人が乗らない「小型無操縦者航空機」の有償実証飛行の通達案（1/25締切）</h3>
+      <ul class="pts">
+        <li><b>登録講習機関・登録更新講習機関の省令の改正案</b>（ドローンスクールの登録に「更新」の手続きをつくる内容、前号02）は、<b>12/28（月）</b>が締切です。</li>
+        <li>12/26、無人航空機安全課が、開発中の「小型無操縦者航空機」を使う<b>有償の実証飛行</b>の審査で使う「同等な方法」を示す通達の案の意見募集を始めました。締切は<b>2027年1/25（月）17時</b>です。本誌はe-Govの詳しいページを開けず、内容は確認できていません。</li>
+        <li>国交省「無人航空機の飛行ルール」のお知らせ欄は、DIPSの年末年始の停止（01）が加わりました。そのほかの最新は10/21付のままです。登録ポータル（/koku/drone/）の最新は8/1付のままです。</li>
+        <li>警察庁の「対象特別要人所在施設」は、「現在指定されている施設はありません」のままです。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 飛行のルールそのものが今週変わったわけではありません。スクールを運営している会員で意見がある人は、12/28までに提出してください。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=155261245&amp;Mode=0" target="_blank" rel="noopener">e-Gov（小型無操縦者航空機の通達案）</a>
+        <a href="https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324613" target="_blank" rel="noopener">e-Gov（講習機関の省令）</a>
+        <a href="https://www.npa.go.jp/bureau/security/kogatamujinki/youjin.html" target="_blank" rel="noopener">警察庁 対象特別要人所在施設</a>
+      </p>
+    </article>
+
+    <article class="card" id="n05" data-main="dji" data-cats="dji law">
+      <div class="meta"><span class="no">05</span><span class="pill dji">DJI</span><span class="pill flag">海外・米国</span><span>12/22 発表</span></div>
+      <h3>米国FCC（連邦通信委員会）、DJI製品を別ブランドで売る9社と、農業用ドローンのXAGの製品の輸入・販売を禁止へ。購入済みの機体は使えます</h3>
+      <ul class="pts">
+        <li>FCCの2つの部局が12/22に決めました。対象は、DJI製の機器を別の社名で売っていると認めたAnzu Roboticsなど9社の機器と、中国の農業用ドローンメーカーXAGの外国製ドローンと重要な部品です。</li>
+        <li>発効は、米国の官報に載ってから<b>60日後</b>です。持っている人が使い続けることは禁止されていません。</li>
+        <li>DJI本体については、新製品の認証が受けられない状態が続いています。報道によると、DJIがFCCに判断を求めた裁判は、裁判所が2027年2月の審理の予定に入れました。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 米国だけの措置で、日本での販売や使用には関係ありません。ただし、DJIの新製品の世界での出し方に影響するため、参考として載せました。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://docs.fcc.gov/public/attachments/DA-26-1374A1.pdf" target="_blank" rel="noopener">FCC DA 26-1374（英語）</a>
+        <a href="https://drone.jp/news/20261224132640131171.html" target="_blank" rel="noopener">DRONE.jp 12/24</a>
+        <a href="https://dronexl.co/2026/12/24/dji-ninth-circuit-stays-lawsuit-expedites-mandamus-february-2027/" target="_blank" rel="noopener">DroneXL 12/24（裁判）</a>
+      </p>
+    </article>
+
+    <article class="card" id="n06" data-main="dji" data-cats="dji">
+      <div class="meta"><span class="no">06</span><span class="pill dji">DJI</span><span class="pill flag">ファームウェア</span><span>12/21 公開</span></div>
+      <h3>DJI、「Matrice 4E／4T」と送信機「RC Plus 2 Enterprise」の新しいファームウェアを公開</h3>
+      <ul class="pts">
+        <li>ファームウェアは、機体や送信機を動かすソフトです。Matrice 4E（測量向け）とMatrice 4T（赤外線カメラ付き）は<b>v19.03.05.01</b>、RC Plus 2 Enterpriseは<b>v19.03.00.06</b>です。</li>
+        <li>内容は、一部の地域の法規制の要件に合わせた機能の追加と、既知の問題の修正です。</li>
+        <li>更新の前に機体と送信機のバッテリーの残りを確かめ、更新の後は両方を再起動するよう案内されています。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 点検や測量でMatrice 4を使う会員は、年末年始の現場の前に、機体、送信機、DJI Pilot 2アプリをそろえて最新にしておきましょう。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://drone.jp/news/20261224141622131175.html" target="_blank" rel="noopener">DRONE.jp 12/24</a>
+        <a href="https://enterprise.dji.com/jp/matrice-4-series/downloads" target="_blank" rel="noopener">DJI ダウンロードページ</a>
+      </p>
+    </article>
+
+    <article class="card" id="n07" data-main="dji" data-cats="dji">
+      <div class="meta"><span class="no">07</span><span class="pill dji">DJI</span><span class="pill flag">新製品の予告（中国）</span><span>12/24 予告</span></div>
+      <h3>DJI、1/7に体に着けて撮る「Osmo」の新しいカメラを中国で発表へ。名前は未発表</h3>
+      <ul class="pts">
+        <li>DJIは12/24、中国向けの予告画像で、新しい小型カメラを2027年1/7（日本時間の20時）に発表すると知らせました。ドローンの新製品ではありません。</li>
+        <li><b>非公式情報</b>：リーク（発売前の非公式な情報）では「Osmo Nano 2」と呼ばれています。DJIは製品名や仕様を発表していません。</li>
+        <li>日本での発売や価格は発表されていません。</li>
+      </ul>
+      <p class="src"><span>出典</span>
+        <a href="https://dronexl.co/2026/12/25/dji-osmo-wearable-camera-teaser-january-7-nano-2/" target="_blank" rel="noopener">DroneXL 12/25</a>
+      </p>
+    </article>
+
+    <article class="card" id="n08" data-main="dji" data-cats="dji">
+      <div class="meta"><span class="no">08</span><span class="pill dji">DJI</span><span class="pill flag">お得情報</span><span>12/27 確認</span></div>
+      <h3>DJIのクリスマスセールは12/31（木）まで（前号の予告）。日本の対象製品は確認できず、日本での値上げの発表もまだありません</h3>
+      <ul class="pts">
+        <li>前号05で伝えた、DJI公式の「クリスマスセール」の期間は12/25〜12/31です。本誌の環境では、セールのページが米国のストアに切り替わり、日本の対象製品と割引率を確かめられませんでした。</li>
+        <li>DJI JAPANの今週のプレスリリースは、Osmo Pocket 4シリーズの受賞の知らせ（12/22）だけでした。Amazonや楽天での日本向けの年末セールの発表も、確認できていません。</li>
+        <li>台湾や中国では12/19に値上げがあったと報じられていますが、日本での価格改定の公式の発表は、12/27の時点で見つかっていません。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 年内に買う予定の人は、DJIの公式ストアのアプリやサイトで、日本向けの価格を直接確かめてください。100g以上の機体は登録が必要です。年末年始はDIPSの登録手続きが止まる（01）ので、新しい機体の登録は1/4以降になります。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://store.dji.com/jp/event/christmas-sale-2026" target="_blank" rel="noopener">DJIストア セール会場</a>
+        <a href="https://prtimes.jp/main/html/searchrlp/company_id/15765" target="_blank" rel="noopener">DJI JAPAN プレスリリース一覧</a>
+      </p>
+    </article>
+
+    <article class="card" id="n09" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">09</span><span class="pill biz">業界</span><span class="pill flag">国の予算</span><span>12/25 掲載</span></div>
+      <h3>防衛省の2027年度予算案、「無人アセット防衛能力」に約3,736億円。海上自衛隊に「第1無人機運用隊（仮称）」を新設</h3>
+      <ul class="pts">
+        <li>無人アセットは、ドローン（UAV）や無人の車両・船など、人が乗らない装備のことです。防衛省は12/25、予算案の概要を公表しました。</li>
+        <li>主な事業は、垂直に離着陸する中域用UAVの取得（92億円）、滞空型UAV「MQ-9B」3機（606億円）、迎撃用UAV（20億円）などです。</li>
+        <li><b>民生部品や民生品の設計・製造の技術を使って、安く短い期間で大量につくれるUAV</b>の開発（30億円）も入っています。</li>
+        <li>予算案は、年明けの国会で審議されます。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 国の大きな予算が、民生の部品や技術を使う方向にも向いています。国内のドローンの部品やメーカーの動きに、今後影響が出そうです。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://www.mod.go.jp/j/budget/yosan_gaiyo/fy2027/yosan_20261225.pdf" target="_blank" rel="noopener">防衛省 令和9年度予算案の概要（PDF）</a>
+      </p>
+    </article>
+
+    <article class="card" id="n10" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">10</span><span class="pill biz">業界</span><span class="pill flag">農業・国産機</span><span>12/24 発表</span></div>
+      <h3>マゼックスとエアロネクストが資本業務提携。農業用ドローン「飛助J10」を、1人で複数機を同時に動かせるように</h3>
+      <ul class="pts">
+        <li>農業用ドローンのメーカー、マゼックス（大阪府東大阪市）が、エアロネクスト（東京）に出資しました。両社は7月から業務提携をしていました。</li>
+        <li>マゼックスが機体の開発・製造・販売を、エアロネクストがAIのフライトコントローラ（機体の頭脳にあたる装置）と、運航のクラウドの仕組みを担当します。</li>
+        <li>まず「飛助J10」から、1人のパイロットが複数の機体を同時に遠隔・自動で運航する方式に対応させ、ほかの機種にも広げるとしています。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 散布の仕事は、人手の確保が課題です。1人で複数機を動かす方式が国産の散布機で広がると、受託の仕事のやり方が変わるかもしれません。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://prtimes.jp/main/html/rd/p/000000083.000044345.html" target="_blank" rel="noopener">マゼックス 12/24</a>
+      </p>
+    </article>
+
+    <article class="card" id="n11" data-main="biz" data-cats="biz law">
+      <div class="meta"><span class="no">11</span><span class="pill biz">業界</span><span class="pill flag">レベル3.5</span><span>12/22 発表（実証は11月）</span></div>
+      <h3>ACSLと日本郵便、兵庫県豊岡市で2機を同時に飛ばす実証。配送と災害の見回りを1人の操縦者で</h3>
+      <ul class="pts">
+        <li>11/9〜11/27、ACSLの長距離飛行のドローン「PF4」2機を使い、1機で荷物を配り、もう1機で土砂崩れなどがないかを見回りました。</li>
+        <li>国交省が6月に改訂した「多数機同時運航」のガイドラインに沿って、レベル3.5飛行（道路の横断などがある目視外飛行）で行いました。</li>
+        <li>道路を横切る場所や配送先に近づくと、音声で操縦者に注意を促す機能を加え、効果を確かめました。</li>
+      </ul>
+      <p class="src"><span>出典</span>
+        <a href="https://www.acsl.co.jp/news-release/press-release/5010/" target="_blank" rel="noopener">ACSL 12/22</a>
+        <a href="https://www.logi-today.com/1035647" target="_blank" rel="noopener">LogisticsToday</a>
+      </p>
+    </article>
+
+    <article class="card" id="n12" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">12</span><span class="pill biz">業界</span><span class="pill flag">警備</span><span>12/24 開始</span></div>
+      <h3>東京都庁で、国産ドローンが屋内を自動で見回る警備の実証が始まる。担当はLiberaware</h3>
+      <ul class="pts">
+        <li>東京都の「フィジカルAI実証事業」の一つです。都庁第一本庁舎の1階と2階の屋内で、12/24から2027年3月末まで行います。</li>
+        <li>ドローンが自律飛行で巡回し、AIで不審な人や物を見つけます。人の警備員や防災センターとの連携の方法も確かめます。</li>
+        <li>都は今後、都庁でのロボット案内や、ドローン配送の実証も行う予定です。</li>
+      </ul>
+      <p class="src"><span>出典</span>
+        <a href="https://www.my.metro.tokyo.lg.jp/w/000-20261218-287617381" target="_blank" rel="noopener">東京都</a>
+        <a href="https://drone-journal.impress.co.jp/docs/news/1189204.html" target="_blank" rel="noopener">ドローンジャーナル</a>
+      </p>
+    </article>
+
+    <article class="card" id="n13" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">13</span><span class="pill biz">業界</span><span class="pill flag">クマ対策</span><span>12/23 発表</span></div>
+      <h3>TOPPAN、福島県の2町村でドローンとAIカメラによるクマの遠隔監視を実証。住民への通知まで30分以内</h3>
+      <ul class="pts">
+        <li>12/14〜12/18、会津坂下町と湯川村の阿賀川の周りで行いました。環境省のクマ対策の技術の実証事業です。</li>
+        <li>地上のAIカメラが熱を見つけたり、目撃の通報があったりすると、ドローンが現場へ飛びます。離れた拠点のオペレーター1人が、2つの町村の監視をまとめて担当しました。</li>
+        <li>見つけてから関係者への共有まで5分以内、住民への一斉通知（想定）まで30分以内でした。これまでは1〜3時間かかっていたとしています。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 県内でも、前橋の市街地や桐生、みなかみなどでクマの話題が続いています。自治体にドローンでのクマ対策を提案するときの、よい参考例です。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://prtimes.jp/main/html/rd/p/000002047.000033034.html" target="_blank" rel="noopener">TOPPAN 12/23</a>
+      </p>
+    </article>
+
+    <article class="card" id="n14" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">14</span><span class="pill biz">業界</span><span class="pill flag">消防</span><span>12/21 発表</span></div>
+      <h3>金沢工業大学の大型物流ドローン「エアシェルパ」、山火事の現場へ消防の資器材を運ぶ研究で東京消防庁と共同研究へ</h3>
+      <ul class="pts">
+        <li>最大50kgの荷物を積める大型ドローンで、消防隊員が背負って運んでいる重い資器材を、空から運ぶ仕組みをつくります。</li>
+        <li>東京消防庁の職員も参加し、積み下ろしや運び方を一緒に評価します。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 山の多い県内でも、林野火災は起こります。消防と組む会員には、物資の輸送でのドローンの使い道の参考になります。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://ict-enews.net/2026/12/22kanazawa-it-5/" target="_blank" rel="noopener">ICT教育ニュース 12/22</a>
+      </p>
+    </article>
+
+    <article class="card" id="n15" data-main="biz" data-cats="biz">
+      <div class="meta"><span class="no">15</span><span class="pill biz">業界</span><span class="pill flag">海外</span><span>12/22 発表</span></div>
+      <h3>米国：Wingのドローン配送、2026年は年間100万件を超える。使った世帯は前年の約10倍</h3>
+      <ul class="pts">
+        <li>Google系のWingが年末のデータを公表しました。使った世帯は11万8,000世帯で、前年の9.8倍です。</li>
+        <li>おかしやアイスクリームのほか、卵や風邪薬など、毎日の買い物での利用が多いとしています。</li>
+      </ul>
+      <p class="point"><b>ここがポイント</b> 海外では、ドローン配送が日常のサービスになりつつあります。日本は人口集中地区などでの実証の段階ですが、流れを知っておくと参考になります。</p>
+      <p class="src"><span>出典</span>
+        <a href="https://drone.jp/news/20261224120136131164.html" target="_blank" rel="noopener">DRONE.jp 12/24</a>
+      </p>
+    </article>
+
+  </div>
+
+  <section class="block" aria-labelledby="local-h">
+    <h2 id="local-h">群馬ローカル深掘り</h2>
+    <p class="lead">今週の県内の新しい動きは、県の空モビリティセミナーの告知でした。上毛新聞や県の発表を見た範囲では、ほかに今週のドローンの記事は見つかりませんでした。県境の足利のショーの続報と、年明けの予定を、ラベルで分けて並べています。</p>
+    <div class="list" id="list-local">
+
+      <article class="card" id="nG1" data-main="gunma" data-cats="gunma biz">
+        <div class="meta"><span class="no">G1</span><span class="pill gunma">群馬</span><span class="pill flag">今週</span><span>12/21 県が発表</span></div>
+        <h3>群馬県、1/25（月）に「第1回 空モビリティセミナー」を県庁32階で開催。太田市の石川エナジーリサーチとAirXが登壇</h3>
+        <div class="bf">
+          <div><span class="k">日時</span><span class="v">2027年1/25（月）13時30分〜16時</span></div>
+          <div><span class="k">会場</span><span class="v">群馬県庁32階 NETSUGEN（オンライン配信あり）</span></div>
+          <div><span class="k">参加費・定員</span><span class="v">無料。会場は50人ほど（先着順）。申し込みは県のページのフォームから</span></div>
+        </div>
+        <ul class="pts">
+          <li>経済産業省の次世代空モビリティ政策室長が国の政策を、太田市の石川エナジーリサーチが国産ドローンの開発と製造を、AirXが空飛ぶクルマの事業化を話します。県の取り組みの紹介もあります。</li>
+          <li>講演のあとに、登壇者や参加者との名刺交換会があります。AirXも12/25に登壇を発表しました。</li>
+          <li>県は前号G2で伝えたとおり、来年度に「空モビリティ産学官連携協議会」を立ち上げる予定です。</li>
+        </ul>
+        <p class="point"><b>ここがポイント</b> 県の協議会づくりに向けた最初の集まりになりそうです。協会や会員の仕事を県や企業に知ってもらうよい機会なので、参加を検討してください。問い合わせ先は、県の未来投資・デジタル産業課 新事業支援室（027-898-2792）です。</p>
+        <p class="src"><span>出典</span>
+          <a href="https://www.pref.gunma.jp/site/houdou/787287.html" target="_blank" rel="noopener">群馬県 報道提供資料（12/21）</a>
+          <a href="https://www.pref.gunma.jp/page/787239.html" target="_blank" rel="noopener">群馬県 申し込みページ</a>
+          <a href="https://news.toremaga.com/economy/industry/4431839.html" target="_blank" rel="noopener">AirX（PR TIMES 12/25）</a>
+        </p>
+      </article>
+
+      <article class="card" id="nG2" data-main="gunma" data-cats="gunma biz">
+        <div class="meta"><span class="no">G2</span><span class="pill gunma">群馬</span><span class="pill flag">今週・県境・続報</span><span>12/24 再開</span></div>
+        <h3>あしかがフラワーパークの600機ドローンショー、12/24から再開。12/31は休園で、1/1〜3も開催予定</h3>
+        <ul class="pts">
+          <li>前号G3で伝えた、栃木県足利市のショーの続報です。12/24から再び始まりました。運営は前橋市のトラストクリエイティブコーポレーションです。</li>
+          <li>上毛新聞（12/27朝の記事）によると、各日19時開演の予定で、12/31は休園です。藤やスイレン、4匹のチョウなどを夜空に描いています。天候によっては中止や変更があります。</li>
+        </ul>
+        <p class="point"><b>ここがポイント</b> 館林・邑楽からも近いので、年末年始に見に行くのもよいでしょう。会場の周りでドローンを飛ばすのはやめましょう。</p>
+        <p class="src"><span>出典</span>
+          <a href="https://www.jomo-news.co.jp/articles/-/1095798" target="_blank" rel="noopener">上毛新聞 12/27</a>
+          <a href="https://www.ashikaga.co.jp/news/details.php?id=875" target="_blank" rel="noopener">あしかがフラワーパーク</a>
+        </p>
+      </article>
+
+      <article class="card" id="nG3" data-main="gunma" data-cats="gunma biz">
+        <div class="meta"><span class="no">G3</span><span class="pill gunma">群馬</span><span class="pill flag">予定</span><span>12/25 県が発表</span></div>
+        <h3>1/26（火）に昭和村で「利根沼田地域スマート農業講演会及び展示会」。県の1月の農業の行事の一覧に掲載</h3>
+        <ul class="pts">
+          <li>利根沼田の作物（トマト、ほうれんそう、レタス、リンゴ、こんにゃくなど）に合わせたスマート農業の技術や機械を展示し、農林水産省の担当者の講演やパネルディスカッションもあります。会場は昭和村コミュニティセンター、13時〜16時です。</li>
+          <li>県の資料には、ドローンが展示されるかどうかは書かれていません。問い合わせ先は利根沼田農業事務所 担い手・園芸課（0278-23-0338）です。</li>
+        </ul>
+        <p class="point"><b>ここがポイント</b> 散布や農業のドローンを扱う会員は、北毛の農家の方と話すきっかけになるかもしれません。</p>
+        <p class="src"><span>出典</span>
+          <a href="https://www.pref.gunma.jp/site/houdou/788075.html" target="_blank" rel="noopener">群馬県 県内各地の農業農村の動き（令和9年1月）</a>
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="sched-h">
+    <h2 id="sched-h">これからの予定</h2>
+    <div class="sched">
+      <div><span class="d">12/28(月)</span><span>登録講習機関の省令の改正案、意見募集の締切。15時ごろからDIPSの手数料案内メールが遅れ、18時ごろからDIPSの年末年始メンテナンス</span></div>
+      <div><span class="d">12/29〜1/3</span><span>無人航空機ヘルプデスクがお休み</span></div>
+      <div><span class="d">12/31(木)</span><span>DJIクリスマスセールの最終日。あしかがフラワーパークは休園</span></div>
+      <div><span class="d">12/31・1/1</span><span>船橋競馬場で最大2,027機のカウントダウンショー（前号時点の情報）</span></div>
+      <div><span class="d">1/1〜1/3</span><span>あしかがフラワーパークの600機ショー（19時〜）</span></div>
+      <div><span class="d">1/4(月)</span><span>DIPS 2.0の年末年始メンテナンス終了（10時ごろ）。手数料案内メールは11時10分ごろまで遅れ</span></div>
+      <div><span class="d">1/7(木)</span><span>DJIが中国で新しいOsmoのカメラを発表予定（日本時間20時）</span></div>
+      <div><span class="d">1/13(水)</span><span>セキド「DJI Dock 4・Matrice 5T」無料セミナー（静岡市）</span></div>
+      <div><span class="d">1/16(土)</span><span>JULC群馬教習所：一等・二等の更新講習（前々号時点の日程）</span></div>
+      <div><span class="d">1/20(水)</span><span>NTTの農業用ドローンAC102の実演（栃木県市貝町）</span></div>
+      <div><span class="d">1/25(月)</span><span>群馬県「第1回 空モビリティセミナー」（県庁32階、13時30分〜）。小型無操縦者航空機の通達案の意見募集の締切（17時）</span></div>
+      <div><span class="d">1/26(火)</span><span>利根沼田地域スマート農業講演会及び展示会（昭和村）</span></div>
+      <div><span class="d">2/1(月)</span><span>登録講習機関の省令の改正、施行予定</span></div>
+      <div><span class="d">2月</span><span>米国：DJIがFCCに判断を求めた裁判の審理の予定。FCCはDJIの対象リストの見直しを2月末までに判断するとしている</span></div>
+      <div><span class="d">3/19〜9/26</span><span>2027年国際園芸博覧会（横浜）。会場の周りは条例で飛行禁止</span></div>
+    </div>
+    <p class="src"><span>出典</span>
+      <a href="https://www.ossportal.dips.mlit.go.jp/portal/noticeList/" target="_blank" rel="noopener">DIPS 2.0 お知らせ</a>
+      <a href="https://www.pref.gunma.jp/page/787239.html" target="_blank" rel="noopener">群馬県 空モビリティセミナー</a>
+      <a href="https://www.ashikaga.co.jp/news/details.php?id=875" target="_blank" rel="noopener">あしかがフラワーパーク</a>
+      <a href="https://www.kokuchpro.com/event/1c08bbeb3d5e9b653ad207a019a3f009/3949121" target="_blank" rel="noopener">AC102 実演（市貝町）</a>
+    </p>
+  </section>
+
+  <footer>
+    <p>作成日 2026年12月27日。出典の記載日は、各ページの公開日または更新日です。公式発表と食い違う場合は、公式発表を優先してください。今年もありがとうございました。次号は2027年1月3日号の予定です。</p>
+    <p><a href="./">バックナンバー一覧</a></p>
+  </footer>
+
+</main>
+<script src="issues.js"></script>
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.filters button');
+  var cards = document.querySelectorAll('.card');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-filter');
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      cards.forEach(function (c) {
+        var cats = (c.getAttribute('data-cats') || '').split(' ');
+        c.hidden = !(f === 'all' || cats.indexOf(f) !== -1);
+      });
+    });
+  });
+  var LINE = 'https://line.me/R/share?text=';
+  var PAGE = 'https://hideming.github.io/drone-news/weekly/20261227.html';
+  cards.forEach(function (c) {
+    var h = c.querySelector('h3');
+    if (!h) return;
+    var t = h.textContent.replace(/\s+/g, ' ').trim();
+    var a = document.createElement('a');
+    a.className = 'line-share';
+    a.href = LINE + encodeURIComponent('【ドローン週報】' + t + '\n' + PAGE + '#' + c.id);
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'この記事をLINEで送る';
+    a.setAttribute('aria-label', 'LINEで送る：' + t);
+    c.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>
